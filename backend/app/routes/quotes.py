@@ -12,6 +12,7 @@ def health():
 
 @router.post("/add", status_code=201)
 def create_quote(quote : Quote, user=Depends(get_current_user)):
+    
     if user is None:
         print("Not connected !")
         raise HTTPException(status_code=401, detail="Not connected !")
@@ -27,6 +28,8 @@ def create_quote(quote : Quote, user=Depends(get_current_user)):
 
 @router.delete("/{quote_id}", status_code=204)
 def delete_quote(quote_id: int, user=Depends(get_current_user)):
+    #User pas trouvé dans la base 
+
     if user is None:
         raise HTTPException(status_code=401, detail="Not connected")
 
@@ -34,7 +37,7 @@ def delete_quote(quote_id: int, user=Depends(get_current_user)):
     if not quote:
         raise HTTPException(status_code=404, detail="Quote not found")
 
-    if user.id != quote["id_user"]:
+    if user['id'] != quote["id_user"]:
         raise HTTPException(status_code=403, detail="Not the owner")
 
     # supprimer la quote

@@ -9,19 +9,35 @@ client = TestClient(app)
 
 # Register
 
-def test_add_quote():
+def test_add_quote_validate():
     response = client.post(
     "/quote/add",
-    params={"token": "9"},
+    params={"token": "abc"},
     json={"date": "2026-12-29 22:00:47", "context": "None", "content": "Hello World"},)
 
-    
     assert response.status_code == 201
 
 
+def test_add_quote_unknow_token():
+    response = client.post(
+        "/quote/add",
+        params={"token": "asasas"},
+        json={"date": "2026-12-29 22:00:47", "context": "None", "content": "Hello World"},)
+
+    assert response.status_code == 401
 
 
-def test_delete_quote():
-    response = client.post("/quote/delete", params={"quote_id": "1"})
 
-    assert response.status_code == 201
+def test_delete_quote_validate():
+    response = client.delete("/quote/1", params={"token": "abc"})
+    assert response.status_code == 204
+
+
+def test_delete_unknow_quote():
+    response = client.delete("/quote/0", params={"token": "abc"})
+    assert response.status_code == 404
+
+
+def test_delete_quote_not_owner():
+    response = client.delete("/quote/1", params={"token": "abd"})
+    assert response.status_code == 403
