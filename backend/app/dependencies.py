@@ -1,29 +1,20 @@
-from fastapi import APIRouter, HTTPException
-from app.schema.user import User
+from fastapi import HTTPException, Depends
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from app.dao.user import get_user_by_id
+from app.models import User_DB
+from app.db import get_session
+from app.services.auth import decode_token
 
-def get_current_user(token : str):
-    
-    #user = getUserInDb(token)
-    #if user is None:
-        #raise HTTPException(status_code=401, detail="Invalid Token")
-    #return user
+bearer = HTTPBearer()
 
-    if token == "abc":
-        user = {
-                "id":12,
-                "name":"tutur"
-                }
-        return user
 
-    if token == "abd":
-        user = {
-            "id":13,
-            "name":"tutur"
-            }
-        return user
+def get_current_user(credentials : HTTPAuthorizationCredentials = Depends(bearer), session = Depends(get_session)) -> User_DB:
+    token = credentials.credentials
+    id = decode_token(token=token)
+    user = get_user_by_id(id=id, session=session)
+    assert user is not None
+    return user
 
-    
-    raise HTTPException(status_code=401, detail="Non connecté")
 
 
 def check_admin(token : str):

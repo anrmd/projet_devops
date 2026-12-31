@@ -18,6 +18,9 @@ def create_user(session: Session, user: RegisterData):
 def get_user_by_email(session: Session, email: str) -> User_DB | None:
     return session.exec(select(User_DB).where(User_DB.email == email)).first()
 
+def get_user_by_id(session: Session, id: int) -> User_DB | None:
+    return session.exec(select(User_DB).where(User_DB.id == id)).first()
+
 
 def check_password(user : RegisterData, session: Session):
     user_db = session.exec(select(User_DB).where(User_DB.email == user.email)).first()

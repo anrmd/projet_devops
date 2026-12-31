@@ -10,9 +10,11 @@ client = TestClient(app)
 # Register
 
 def test_add_quote_validate():
+    token = client.post("/auth/register", json={"email": "user@example.com", "password": "password"}).content
+
     response = client.post(
     "/quote/add",
-    params={"token": "abc"},
+    params={"token": token},
     json={"date": "2026-12-29 22:00:47", "context": "None", "author":"tutur" , "content": "Hello World"},)
 
     assert response.status_code == 201

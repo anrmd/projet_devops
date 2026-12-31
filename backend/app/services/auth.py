@@ -16,3 +16,14 @@ def create_token(user : User_DB):
     }
     return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
 
+
+
+def decode_token(token) -> int:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        return int(payload["sub"])
+    
+    except jwt.ExpiredSignatureError:
+        raise Exception("Token expired")
+    except jwt.InvalidTokenError:
+        raise Exception("Invalid token")
