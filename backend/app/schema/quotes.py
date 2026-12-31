@@ -14,9 +14,10 @@ class Quote_db():
     content : str
     date : date | None = None
     context : str | None = None
+    hide : bool = False
 
-    def __init__(self, id_user, content, date, contex) -> None:
+    def __init__(self, id_user, content, date, context) -> None:
         self.id_user = id_user
         self.content = content
         self.date = date
-        self.context = self.context
+        self.context = context
