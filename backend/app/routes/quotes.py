@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
-from app.schema.quotes import Quote, Quote_db
+from app.schema.quotes import Quote
+from app.models import Quote_db
 from app.dependencies import get_current_user, check_admin
 from app.services.quote import get_quote_with_id
 router = APIRouter(prefix="/quote")

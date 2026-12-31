@@ -1,3 +1,7 @@
 fastapi[standard]
-postgres
+sqlmodel
+psycopg[binary]
 pytest
+Pydantic
+SQLAlchemy
+pyjwt

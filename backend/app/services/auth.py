@@ -1,11 +1,18 @@
+import os
+import jwt
+from app.models import User_DB
+from datetime import datetime, timezone, timedelta
+from dotenv import load_dotenv
 
-def check_mail_in_db(mail: str):
-    if mail == "prout@test.com":
-        return True
-    return False
+load_dotenv()  
+SECRET_KEY = os.environ["JWT_SECRET"]   
 
 
-def check_password(input_pass : str, db_pass: str):
-    if input_pass == db_pass:
-        return True
-    return False
+def create_token(user : User_DB):
+    payload = {
+        "sub": str(user.id),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        "iat": datetime.now(timezone.utc) 
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+
