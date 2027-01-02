@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dingueries}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans le fichier .env}
+      POSTGRES_DB: ${POSTGRES_DB:-dingueries}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    # crée les tables manquantes puis lance l'API
+    command: sh -c "python -m app.create_tables && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dingueries}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dingueries}
+      JWT_SECRET: ${JWT_SECRET:?à définir dans le fichier .env}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
