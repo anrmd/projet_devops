@@ -1,8 +1,8 @@
-fastapi[standard]
-sqlmodel
-psycopg[binary]
-pytest
-Pydantic
-SQLAlchemy
-pyjwt
-pwdlib[argon2]
+fastapi[standard]==0.170.9
+sqlmodel==0.0.69
+psycopg[binary]==3.3.11
+pytest==9.2.0
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+pyjwt==2.15.1
+pwdlib[argon2]==0.4.2
