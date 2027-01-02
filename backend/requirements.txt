@@ -5,3 +5,4 @@ pytest
 Pydantic
 SQLAlchemy
 pyjwt
+pwdlib[argon2]

@@ -20,6 +20,7 @@ class Quote_db(SQLModel, table=True):
     content: str
     author : str
 
-    date: datetime | None = Field(default_factory=lambda: datetime.now(timezone.utc))
+    date: datetime | None = None   # date de la dinguerie (optionnelle)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))   # date d'enregistrement
     context: str | None = None
     hide : bool = False

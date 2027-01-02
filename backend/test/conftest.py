@@ -20,3 +20,9 @@ def client():
     app.dependency_overrides[get_session] = get_test_session
     yield TestClient(app)                  # le test s'exécute ici
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def session(client):                       # accès direct à la base de test
+    with Session(engine) as session:
+        yield session

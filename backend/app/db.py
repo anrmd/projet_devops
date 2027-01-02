@@ -3,7 +3,6 @@ from dotenv import load_dotenv
 from sqlmodel import Session, create_engine
 
 load_dotenv()  
-SECRET_KEY = os.environ["JWT_SECRET"]                        
 
 engine = create_engine(os.environ["DATABASE_URL"]) 
 

@@ -1,14 +1,14 @@
 from sqlmodel import Session, create_engine
 from app.schema.auth import RegisterData
 from app.models import User_DB
-from app.services.auth import create_token
+from app.services.auth import create_token, hash_password, verify_password
 from sqlmodel import Session, select
 from app.models import User_DB
 
 
 
 def create_user(session: Session, user: RegisterData):
-    new_user = User_DB(email=user.email, password_hash=user.password)
+    new_user = User_DB(email=user.email, password_hash=hash_password(user.password))
     session.add(new_user)
     session.commit()
     session.refresh(new_user)
@@ -26,6 +26,4 @@ def check_password(user : RegisterData, session: Session):
     user_db = session.exec(select(User_DB).where(User_DB.email == user.email)).first()
     if not user_db:
         return False
-    if user_db.password_hash == user.password:
-        return True
-    return False
+    return verify_password(user.password, user_db.password_hash)

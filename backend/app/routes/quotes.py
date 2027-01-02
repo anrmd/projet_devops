@@ -22,5 +22,5 @@ def create_quote(quote : Quote, user=Depends(get_current_user), session=Depends(
     if user is None:
         raise HTTPException(status_code=401, detail="Not connected !")
 
-    new_quote = Quote_db(id_user=user.id, content=quote.content, context=quote.context, author=quote.author)
+    new_quote = Quote_db(id_user=user.id, content=quote.content, context=quote.context, author=quote.author, date=quote.date)
     create_quote_db(session=session, quote=new_quote, user=user)
