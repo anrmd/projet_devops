@@ -1,23 +1,16 @@
-from pydantic import BaseModel, Field
-from datetime import datetime
-
-from datetime import date
+from datetime import datetime, timezone
+from pydantic import BaseModel, field_validator
 
 class Quote(BaseModel):
     content : str
+    author : str
     date : datetime | None = None
     context : str | None = None
 
-
-class Quote_db():
-    id_user : int
-    content : str
-    date : date | None = None
-    context : str | None = None
-    hide : bool = False
-
-    def __init__(self, id_user, content, date, context) -> None:
-        self.id_user = id_user
-        self.content = content
-        self.date = date
-        self.context = context
+    @field_validator("date")
+    @classmethod
+    def date_utc_par_defaut(cls, value : datetime | None) -> datetime | None:
+        # la base refuse les dates sans fuseau horaire : on considère qu'elles sont en UTC
+        if value is not None and value.utcoffset() is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value

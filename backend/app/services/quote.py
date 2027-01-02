@@ -1,12 +1,13 @@
-from app.schema.quotes import Quote_db
+from app.models import Quote_db
 
 def get_quote_with_id(id :int):
     if id !=0:  
        return Quote_db(
             id_user=12,
-            content="",
-            date="",
-            context="",
+            content="Hello World",
+            author="tutur",
+            date=None,
+            context=None,
         )
 
     else:

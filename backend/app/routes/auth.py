@@ -1,6 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
+from app.models import User_DB
+from app.dao.user import get_user_by_email, check_password
+from app.dao.user import create_user
+from app.db import get_session
 from app.schema.auth import RegisterData
-from app.services.auth import check_mail_in_db, check_password
+from app.services.auth import create_token
+
 router = APIRouter(prefix="/auth")
 
 
@@ -11,23 +16,26 @@ def health():
 
 
 @router.post("/register", status_code=201)
-def register(data: RegisterData):
-    if check_mail_in_db(data.email):
-        print("deja user")
+def register(data: RegisterData, session=Depends(get_session)):
+    if get_user_by_email(email=data.email, session=session):
         raise HTTPException(status_code=409, detail="Mail already use !")
 
-    print(f"Compte creé")
-    return {"token" : 10}
+    token = create_user(user=data, session=session)
+    return {"token" : token}
 
 
 
 
 @router.post("/login", status_code=201)
-def login(data: RegisterData):
-    if not check_mail_in_db(data.email):
-        raise HTTPException(status_code=401, detail="Invalid ID")   #pas cet email dans la db
-    if not check_password(data.password,"password"):
-        raise HTTPException(status_code=401, detail="Invalid ID")   ##bad password
+def login(data: RegisterData, session = Depends(get_session)):
+    user = get_user_by_email(email = data.email, session=session)
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid ID")   #mail inconnu
     
-    return {"token" : 10} 
+    if not check_password(user=data,session=session):
+        raise HTTPException(status_code=401, detail="Invalid ID")   ##bad password
+
+    token = create_token(user)
+    return {"token" : token} 
 
